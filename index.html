@@ -92,8 +92,7 @@ main{padding-block:26px 90px;min-height:calc(100vh - 61px)}
   .hero h1{grid-area:2/1;font-size:2rem;margin-top:2px}
   #setBtn{display:grid;place-items:center;grid-area:1/2/3/3;align-self:center;width:48px;height:48px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
   #setBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-  #setBox{display:none;position:absolute;z-index:3;right:16px;top:calc(86px + env(safe-area-inset-top));gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(36,37,58,.18)}
-  #setBox.open{display:grid}#setBox .btn{margin:0;border:0;min-height:48px;font-size:16px;text-align:left}
+  #setBox{display:none}
   .count{grid-area:3/1/4/3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 12px;align-items:end;margin-top:18px;padding:18px 20px;border-radius:18px;background:var(--pink-soft)}
   .count .dt{display:contents}.count small{display:block;grid-area:1/1/2/3;font-size:15px}.count strong{grid-area:1/1/2/3;justify-self:end}
   .count b{grid-area:2/1;font-size:4.2rem}.count span{grid-area:2/2;font-size:17px;font-weight:600}
@@ -165,7 +164,13 @@ main{padding-block:26px 90px;min-height:calc(100vh - 61px)}
 .page h2{width:fit-content;font-size:clamp(1.9rem,4vw,2.3rem);font-weight:700;letter-spacing:-.01em;padding-bottom:6px;border-bottom:4px solid var(--pink)}
 .under{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .under p{font-weight:600;color:var(--muted)}
-.remind{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:20px;padding-block:16px}.remind .btn{flex:none}
+.setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.setrow p{overflow-wrap:anywhere}.setrow .more{grid-column:1/-1;justify-self:start}.setrow .btn{margin:0}
+.head+.muted+.setrow{margin-top:14px}.setrow:has(.more){padding-bottom:4px}.panel>.setrow:last-of-type{padding-bottom:4px}.setend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:14px;border-top:1px solid var(--line)}.setend p{flex:1 1 220px}
+input.sw{appearance:none;width:52px;height:30px;min-height:30px;border:2px solid var(--muted);border-radius:15px;background:var(--surface);cursor:pointer;position:relative}
+input.sw::before{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:left .15s}
+input.sw:checked{background:var(--c-pink);border-color:var(--c-pink)}input.sw:checked::before{left:26px;background:#fff}
+@media(prefers-reduced-motion:reduce){input.sw::before{transition:none}}
 /* Detail vendor: kontak paling atas karena itu yang paling sering dicari */
 .ih{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}.ib{padding:0 20px 18px;overflow-y:auto}
 .ct{display:grid;gap:8px;margin:12px 0 16px}
@@ -318,7 +323,7 @@ dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
   <div class="hi">
     <p id="greet"></p>
     <h1><span id="names">Wedding Planner</span><span id="duo"></span></h1>
-    <button type="button" id="setBtn" aria-label="Settings" aria-expanded="false" aria-controls="setBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.400M17.600 8H20M4 16h2.400M11.600 16H20"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></svg></button>
+    <a href="#settings" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.400M17.600 8H20M4 16h2.400M11.600 16H20"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></svg></a>
     <div id="setBox"><button class="btn" type="button" data-act="settings">Set Date and Budget</button>
     <button class="btn" type="button" id="gsOpen">Google Sheet</button></div>
     <p id="gsState" role="status"></p>
@@ -375,6 +380,12 @@ const db = {
   collection:c => ({limit:() => ({onSnapshot:f => listen(() => ({docs:Object.keys(D).filter(k => k.startsWith(c+'/')).map(snap)}), f)})})
 };
 window.claude = {use:async n => n === 'db' ? db : null};
+window.weddingSheet = {on:() => !!cfg, test:async () => {
+  // Perubahan yang baru dibuat harus sampai di sheet dulu, supaya emailnya ke alamat yang benar
+  for (let i = 0; i < 40 && Object.keys(pend).length; i++) { await sync(); if (Object.keys(pend).length) await new Promise(r => setTimeout(r, 250)); }
+  if (!cfg || Object.keys(pend).length) throw new Error();
+  return call(cfg, {action:'test'});
+}};
 
 /* ---------- Google Sheet ---------- */
 async function call(c, body) {
@@ -441,7 +452,7 @@ el('gsPush').onclick = async () => {
 };
 el('gsOff').onclick = () => {
   if (Object.keys(pend).length && !confirm('Some changes are not saved to the sheet yet. Disconnect anyway?')) return;
-  cfg = null; pend = {}; keep(CFG, null); keep(PEND, null); clearTimeout(timer); say('Saved in this browser only'); draw();
+  cfg = null; pend = {}; keep(CFG, null); keep(PEND, null); clearTimeout(timer); say('Saved in this browser only'); draw(); fire();
 };
 
 /* ---------- Cadangan ---------- */
@@ -492,7 +503,7 @@ const SIDES = [['Dian','Dian’s Guests'],['Hendra','Hendra’s Guests'],['Both'
 const VST = ['Surveying','Chosen','Deal','Cancelled'];
 const PERIODE = ['> 12 Months','9-12 Months','6-9 Months','3-6 Months','1-3 Months','< 1 Month','Wedding Day','After the Wedding'];
 const COLS = ['items','vendors','payments','tasks','guests','scenarios','scenrows'];
-const TABS = [['overview','Overview'],['needs','Needs'],['vendors','Vendors'],['payments','Payments'],['tasks','Tasks'],['guests','Guests'],['scenarios','Scenarios']];
+const TABS = [['overview','Overview'],['needs','Needs'],['vendors','Vendors'],['payments','Payments'],['tasks','Tasks'],['guests','Guests'],['scenarios','Scenarios'],['settings','Settings']];
 
 const S = {settings:{}}; COLS.forEach(c => S[c] = {});
 const ui = {tab:'overview', need:'semua', q:{vendor:'',tamu:''}, vkat:'', vst:'', pihak:''};
@@ -728,12 +739,6 @@ function renderHero() {
   $('daysText').textContent = (Math.abs(d) === 1 ? 'Day ' : 'Days ') + (d >= 0 ? 'to Go' : 'Since');
   $('dayDate').textContent = D + ' ' + MONF[M-1] + ' ' + Y;
 }
-/* Tombol pengaturan di HP: isinya sama dengan tombol yang di layar lebar tampil langsung */
-const setMenu = (on, back) => { if (!!ui.set === on) return; ui.set = on; $('setBox').classList.toggle('open', on); $('setBtn').setAttribute('aria-expanded', on); if (back) $('setBtn').focus(); };
-$('setBtn').onclick = () => setMenu(!ui.set);
-$('setBox').addEventListener('click', () => setMenu(false, true), true);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false, true); });
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.hi')) setMenu(false); });
 setInterval(renderHero, 60000);
 /* Ikon tab: digambar sesuai isinya. Di HP lima tab utama tampil di bawah layar, sisanya di More. */
 const ICON = {
@@ -775,12 +780,13 @@ function pnl(key, name, side, body, brief) {
   return '<section class="panel'+(off ? ' off' : '')+'"><div class="head"><h2><button type="button" class="fold" data-act="fold" data-id="'+key+'" aria-expanded="'+!off+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg><span>'+name+'</span></button></h2>'+(off ? '<span class="brief">'+brief+'</span>' : side)+'</div>'+(off ? '' : body)+'</section>';
 }
 const payName = (g, c) => '<button type="button" class="link'+(c || '')+'" data-act="'+(g.vendor ? 'vinfo' : 'item')+'" data-id="'+esc(g.id)+'">'+esc(g.nama)+'</button>';
-/* Pengingat email dikirim oleh Apps Script. Baris ini baru tampil kalau script yang terhubung sudah punya pengaturannya. */
+/* Notifikasi email dikirim oleh Apps Script. Bisa diatur di sini kalau aplikasi terhubung dan script-nya sudah punya pengaturannya. */
 const remindDays = s => [...new Set((String(s || '').match(/\d+/g) || []).map(Number).filter(n => n <= 365))].sort((a, b) => b - a);
-function remindRow() {
-  if (S.settings.remind === undefined) return '';
-  const d = remindDays(S.settings.remind), b = d.filter(Boolean), t = [b.length && b.join(', ')+(b.length === 1 && b[0] === 1 ? ' Day Before' : ' Days Before'), d.includes(0) && 'on the Deadline Day'].filter(Boolean).join(' and ');
-  return '<section class="panel remind"><div><h3>Email Reminders</h3><p class="muted">'+(t.charAt(0).toUpperCase()+t.slice(1))+'</p></div>'+btn('Change Days','remind')+'</section>';
+const mails = s => String(s || '').split(/[\s,;]+/).filter(Boolean);
+const sheetLink = () => window.weddingSheet || {on:() => false};
+function daysText(s) {
+  const d = remindDays(s), b = d.filter(Boolean), t = [b.length && b.join(', ')+(b.length === 1 && b[0] === 1 ? ' Day Before' : ' Days Before'), d.includes(0) && 'on the Day'].filter(Boolean).join(' and ');
+  return t.charAt(0).toUpperCase()+t.slice(1);
 }
 /* Vendor yang sudah lunas dilipat, seperti tugas yang sudah selesai */
 function paidOff(show) {
@@ -880,7 +886,7 @@ payments() {
       '<dl class="tri"><div><dt>Total</dt><dd>'+(x.total ? rp(x.total) : 'Not Set')+'</dd></div><div><dt>Paid</dt><dd>'+rp(x.paid)+'</dd></div><div><dt>Remaining</dt><dd class="rem">'+rp(x.left)+'</dd></div></dl>'+payBar(x)+
       x.pays.map(row).join('')+(x.left > (x.total ? sum(x.pays.filter(q => !q.paid), q => q.nominal) : 0) ? '<button type="button" class="more" data-act="newpay" data-id="'+esc(x.ref)+'">Add Payment for This Vendor</button>'.replace('Vendor<', x.vendor ? 'Vendor<' : 'Need<') : '')+'</section>').join('')+'</div>' : '';
   return page('Payments', list('payments').filter(x => x.paid).length+' of '+list('payments').length+' Paid', btn('Add Payment','newpay','','main'))+'<dl class="stats"><div><dt>Total Price</dt><dd>'+rp(sum(g, x => x.total))+'</dd></div><div><dt>Paid</dt><dd>'+rp(sum(g, x => x.paid))+'</dd></div><div><dt>Remaining</dt><dd>'+rp(sum(g, x => x.left))+'</dd></div><div><dt>Due in 30 Days</dt><dd>'+rp(soon)+'</dd></div>'+(late ? '<div><dt>Overdue</dt><dd class="bad">'+late+'</dd></div>' : '')+'</dl>'+
-    pnl('cal', 'Payment Calendar', '', calendar('pay'), un.length+(un.length === 1 ? ' Deadline' : ' Deadlines'))+remindRow()+'<div style="height:20px"></div>'+
+    pnl('cal', 'Payment Calendar', '', calendar('pay'), un.length+(un.length === 1 ? ' Deadline' : ' Deadlines'))+'<div style="height:20px"></div>'+
     (g.length ? cards(g.filter(x => x.left || !x.paid))+paidOff(cards)
     : empty('No payments yet. Vendors show up here once they are a deal and have a price.'));
 },
@@ -904,6 +910,18 @@ scenarios() {
   return page('Compare Scenarios', count(o.length, 'Option', 'Options'), btn('Add Option','scen','','main'))+
     (o.length ? '<section class="panel" style="margin-bottom:20px"><div class="skey"><span>Black Line: Budget '+rp(B)+'</span></div>'+o.map(x => { const d = B - x.total; return '<div class="opt"><button type="button" class="link" data-act="scen" data-id="'+esc(x.id)+'">'+esc(x.nama)+'</button><span class="r num">'+rp(x.total)+'</span><div class="track"><i class="'+(x.total === low ? 'low' : '')+'" style="width:'+x.total/max*100+'%"></i><b style="left:'+B/max*100+'%"></b></div><span class="muted">'+rp(x.sub)+' + '+nf1.format(N(x.cadangan ?? 10))+'% Reserve</span><span class="r '+(d < 0 ? 'bad' : 'ok')+'">'+rp(Math.abs(d))+(d < 0 ? ' Over' : ' Left')+'</span></div>'; }).join('')+'</section>' : empty('No options yet.'))+
     '<section class="panel"><div class="head"><h2>Cost Breakdown</h2>'+btn('Add Item','scenrow')+'</div>'+(rows.length && o.length ? '<div class="scroll"><table class="sc"><thead><tr><th class="n">Item</th>'+o.map(x => '<th style="white-space:normal">'+esc(x.nama)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r, i) => '<tr><td class="n"><button type="button" class="link" data-act="scenrow" data-id="'+esc(r.id)+'">'+esc(r.nama)+'</button></td>'+o.map(x => { const c = x.rows[i]; return '<td><button type="button" class="cell" data-act="cell" data-id="'+esc(x.id)+'" data-row="'+esc(r.id)+'">'+(c.c.paket ? 'Included' : c.cost ? rp(c.cost) : 'Add Cost')+(c.c.vendor ? '<span>'+esc(c.c.vendor)+'</span>' : '')+'</button></td>'; }).join('')+'</tr>').join('')+'<tr class="sum"><td class="n">Total + Reserve</td>'+o.map(x => '<td class="num">'+rp(x.total)+'</td>').join('')+'</tr></tbody></table></div>' : empty('Add a cost item to start comparing.'))+'</section>';
+},
+settings() {
+  const s = S.settings, link = sheetLink(), ready = link.on() && s.emails !== undefined, to = mails(s.emails);
+  const kind = (key, name, days, form, about) => '<div class="setrow"><div><h3 id="n-'+key+'">'+name+'</h3><p class="muted">'+(s[key] ? daysText(s[days]) : 'Off')+'</p></div><input type="checkbox" role="switch" class="sw" data-ch="notify" data-id="'+key+'"'+(s[key] ? ' checked' : '')+' aria-labelledby="n-'+key+'">'+(s[key] ? '<button type="button" class="more" data-act="'+form+'">Change Days</button>' : '')+'</div>';
+  return page('Settings')+'<div class="stackp"><section class="panel"><div class="head"><h2>Notifications</h2></div>'+
+    (ready ? '<p class="muted">Sent by email around 8 AM, for anything with a date that is not paid or done yet.</p>'+
+      kind('payOn', 'Payments', 'remind', 'remind')+kind('taskOn', 'Tasks', 'taskDays', 'remindtask')+
+      '<div class="setrow"><div><h3>Send To</h3><p class="muted">'+(to.length ? esc(to.join(', ')) : 'No email address yet')+'</p></div><button type="button" class="btn" data-act="mails">Edit</button></div>'+
+      '<div class="setend"><p class="muted">Check that the emails arrive on your phones.</p><button type="button" class="btn" data-act="testmail"'+(to.length ? '' : ' disabled')+'>Send Test Email</button></div>'
+    : '<p class="empty">'+(link.on() ? 'The Apps Script is not up to date. Paste the latest script, run setup, then deploy a new version.' : 'Notifications are sent through your Google Sheet. Connect the installed app to the sheet to turn them on.')+'</p>')+'</section>'+
+    '<section class="panel"><div class="head"><h2>Date and Budget</h2>'+btn('Edit','settings')+'</div><p>'+(isDate(s.date) ? 'Wedding Day '+tgl(s.date) : 'No Date Yet')+'</p><p>Total Budget '+(N(s.budget) ? rp(s.budget) : 'Not Set')+'</p></section>'+
+    ($('gsOpen') ? '<section class="panel"><div class="head"><h2>Google Sheet and Backup</h2>'+btn('Open','gsheet')+'</div><p>'+(link.on() ? 'Connected. Changes are saved to the sheet automatically.' : 'Not connected. Data is saved in this browser only.')+'</p></section>' : '')+'</div>';
 }};
 
 let waiting = false;
@@ -930,8 +948,12 @@ const COST = [['own','Separate Price'],['inc','Included in Another Vendor']];
 const hosts = not => { const a = list('vendors').filter(v => v.status !== 'Cancelled' && !liveVendor(v.incl) && v.id !== not), big = v => /^WO|All-in$/.test(v.kategori || '');
   return [['','Choose a Vendor'], ...[...a.filter(big), ...a.filter(v => !big(v))].map(v => [v.id, v.nama+' ('+v.kategori+')'])]; };
 const vendorPrice = v => N((liveVendor(v.vendorId) || {}).harga);
+const DAYF = {full:1, req:1, check:x => remindDays(x).length && !/[^\d,;\s]/.test(x) && (x.match(/\d+/g) || []).every(n => n <= 365) ? '' : 'Use numbers from 0 to 365, separated by commas. Example: 14, 7, 3, 1, 0'};
+const DAYHELP = 'Separate the numbers with commas. Use 0 for an email on the day itself. After the date passes, you get one email a week until it is finished.';
 const F = {
-  remind:{title:'Email Reminders', set:1, fields:[['remind','Days Before the Deadline','text',{full:1,req:1,check:x => remindDays(x).length && !/[^\d,;\s]/.test(x) && (x.match(/\d+/g) || []).every(n => n <= 365) ? '' : 'Use numbers from 0 to 365, separated by commas. Example: 14, 7, 3, 1, 0'}],['_help','How It Works','note',{o:() => 'Separate the numbers with commas. Use 0 for an email on the deadline day. Late payments are emailed once a week until they are paid.'}]]},
+  remind:{title:'Payment Notifications', set:1, fields:[['remind','Days Before the Deadline','text',DAYF],['_help','How It Works','note',{o:() => DAYHELP}]]},
+  remindtask:{title:'Task Notifications', set:1, fields:[['taskDays','Days Before the Task Date','text',DAYF],['_help','How It Works','note',{o:() => DAYHELP}]]},
+  mails:{title:'Send Notifications To', set:1, fields:[['emails','Email Addresses','area',{full:1,req:1,check:x => mails(x).every(m => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) ? '' : 'Check the addresses. Separate them with commas.'}],['_help','How It Works','note',{o:() => 'Add both of your addresses, separated by a comma, so you both get the emails.'}]]},
   settings:{title:'Date and Budget', set:1, fields:[['names','Title','text',{full:1}],['date','Wedding Date','date'],['budget','Total Budget','money'],['cadangan','Reserve (%)','number']]},
   item:{title:'Need', col:'items', fields:[['nama','Name','text',{req:1,add:1}],['kategori','Need Category','select',{o:() => KAT,add:1}],
     ['_vcat','Vendor Category','select',{o:() => [...KAT.map(k => { const n = vendorsIn(k).length; return [k, k+' ('+n+')']; }),['-','No Vendor (We Handle It)']]}],
@@ -1021,7 +1043,7 @@ $('frm').addEventListener('submit', e => {
   if (bad) { bad.focus(); return; }
   const {kind, id, extra} = form, isNew = !id;
   if (f.set) {
-    if (kind === 'remind') out.remind = remindDays(out.remind).join(', ');
+    ['remind','taskDays'].forEach(k => { if (k in out) out[k] = remindDays(out[k]).join(', '); }); if ('emails' in out) out.emails = mails(out.emails).join(', ');
     const old = S.settings, next = {...old, ...out}; closeForm();
     saveSettings(next, old); return;
   }
@@ -1080,14 +1102,16 @@ function saveSettings(next, old) {
 }
 const setPaid = (id, on) => { const old = S.payments[id]; if (!old) return; put('payments', id, {...old, paid: on ? today() : ''}); toast(refName(old.ref)+', '+old.tahap+(on ? ' marked as paid.' : ' marked as unpaid.'), () => put('payments', id, old)); };
 const ACT = {
-  settings: () => openForm('settings'), remind: () => openForm('remind'), item: id => openForm('item', id), vendor: id => openForm('vendor', id), vinfo: showVendor, task: id => openForm('task', id), guest: id => openForm('guest', id),
+  settings: () => openForm('settings'), remind: () => openForm('remind'), remindtask: () => openForm('remindtask'), mails: () => openForm('mails'), gsheet: () => $('gsOpen').click(),
+  testmail: async (id, d, b) => { b.disabled = true; b.textContent = 'Sending...'; try { await sheetLink().test(); toast('Test email sent to '+mails(S.settings.emails).join(', ')+'.'); } catch (e) { toast('Test email was not sent. '+(e.told ? e.message : 'Check your connection, then try again.')); } if (b.isConnected) { b.disabled = false; b.textContent = 'Send Test Email'; } },
+  item: id => openForm('item', id), vendor: id => openForm('vendor', id), vinfo: showVendor, task: id => openForm('task', id), guest: id => openForm('guest', id),
   deal: id => openForm('vendor', id, {status:'Deal'}), payedit: id => openForm('pay', id), pay: id => setPaid(id, true),
   newpay: ref => { const p = ref ? paysOf(ref) : [], v = ref && (ref[0] === 'v' ? N((S.vendors[ref.slice(2)]||{}).harga) : N((S.items[ref.slice(2)]||{}).biaya)); openForm('pay', '', ref ? {ref, tahap:p.length ? 'Final Payment' : 'DP', nominal:p.length ? Math.max(0, v - sum(p, x => x.nominal)) || null : null} : {}); },
   scen: id => openForm('scen', id), scenrow: id => openForm('scenrow', id), cell: (id, d) => openForm('cell', id, {}, d.row), fold: k => { ui.min = {...(ui.min || {}), [k]:!(ui.min || {})[k]}; try { localStorage.setItem(MINKEY, JSON.stringify(ui.min)); } catch (e) {} render(); },
   paidtoggle: () => { ui.paidOpen = !ui.paidOpen; render(); }, more: () => { ui.more = !ui.more; renderNav(); }, calgo: v => { const [k, mo] = v.split(':'); ui.months = {...ui.months, [k]:{month:mo}}; render(); }, calday: v => { const [k, d] = v.split(':'), was = ((ui.months || {})[k] || {}).day; ui.months = {...ui.months, [k]:{month:d.slice(0, 7), day:was === d ? '' : d}}; render(); }, caladd: v => { const [k, d] = v.split(':'); CAL[k].add(d); },
   donetoggle: () => { ui.doneOpen = !ui.doneOpen; render(); }, retry: start
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && (state === 'ready' || b.dataset.act === 'retry')) ACT[b.dataset.act](b.dataset.id, b.dataset); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && (state === 'ready' || b.dataset.act === 'retry')) ACT[b.dataset.act](b.dataset.id, b.dataset, b); });
 document.addEventListener('change', e => {
   const el = e.target, c = el.dataset && el.dataset.ch, id = el.dataset && el.dataset.id; if (!c) return;
   render.force = true;
@@ -1098,6 +1122,7 @@ document.addEventListener('change', e => {
     else { const old = S.vendors[id], its = itemsOf(id).map(i => [i.id, S.items[i.id]]), s = el.value; patch('vendors', id, {status:s}); its.forEach(([k]) => patch('items', k, {vendorId:''}));
       toast(old.nama+' is now '+s.toLowerCase()+(its.length ? '. '+its.length+(its.length === 1 ? ' need has' : ' needs have')+' no vendor now.' : '.'), () => { put('vendors', id, old); its.forEach(([k, d]) => put('items', k, d)); }); } }
   else if (c === 'paid') setPaid(id, el.checked);
+  else if (c === 'notify') saveSettings({...S.settings, [id]:el.checked}, S.settings);
   else if (c === 'sent') patch('guests', id, {terkirim:el.value});
   else if (c === 'rsvp') patch('guests', id, {konfirmasi:el.value});
 });
