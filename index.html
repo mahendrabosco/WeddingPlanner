@@ -313,9 +313,9 @@ dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 14px;max-height:210px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
 .pick label{display:flex;gap:10px;align-items:center;min-height:38px;font-size:15px}
 @media(max-width:480px){.db{grid-template-columns:1fr}}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;min-height:52px;max-width:calc(100vw - 24px);font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;min-height:52px;width:max-content;max-width:min(520px,calc(100vw - 24px));font-size:15px}
 #toast button{font:600 15px var(--fb);background:none;border:0;color:var(--pink);min-height:40px;padding:0 10px;cursor:pointer}
-#toast :focus-visible{outline-color:#fff}
+#toast span{overflow-wrap:anywhere}#toast :focus-visible{outline-color:#fff}
 </style>
 </head>
 <body>
@@ -1103,7 +1103,7 @@ function saveSettings(next, old) {
 const setPaid = (id, on) => { const old = S.payments[id]; if (!old) return; put('payments', id, {...old, paid: on ? today() : ''}); toast(refName(old.ref)+', '+old.tahap+(on ? ' marked as paid.' : ' marked as unpaid.'), () => put('payments', id, old)); };
 const ACT = {
   settings: () => openForm('settings'), remind: () => openForm('remind'), remindtask: () => openForm('remindtask'), mails: () => openForm('mails'), gsheet: () => $('gsOpen').click(),
-  testmail: async (id, d, b) => { b.disabled = true; b.textContent = 'Sending...'; try { await sheetLink().test(); toast('Test email sent to '+mails(S.settings.emails).join(', ')+'.'); } catch (e) { toast('Test email was not sent. '+(e.told ? e.message : 'Check your connection, then try again.')); } if (b.isConnected) { b.disabled = false; b.textContent = 'Send Test Email'; } },
+  testmail: async (id, d, b) => { b.disabled = true; b.textContent = 'Sending...'; try { await sheetLink().test(); toast('Test email sent to '+mails(S.settings.emails).join(', ')+'.'); } catch (e) { toast('Test email was not sent. '+(/send_mail|MailApp/.test(e.message) ? 'Google has not allowed the script to send emails yet. In Apps Script, run setup and tick every permission.' : e.told ? e.message : 'Check your connection, then try again.')); } if (b.isConnected) { b.disabled = false; b.textContent = 'Send Test Email'; } },
   item: id => openForm('item', id), vendor: id => openForm('vendor', id), vinfo: showVendor, task: id => openForm('task', id), guest: id => openForm('guest', id),
   deal: id => openForm('vendor', id, {status:'Deal'}), payedit: id => openForm('pay', id), pay: id => setPaid(id, true),
   newpay: ref => { const p = ref ? paysOf(ref) : [], v = ref && (ref[0] === 'v' ? N((S.vendors[ref.slice(2)]||{}).harga) : N((S.items[ref.slice(2)]||{}).biaya)); openForm('pay', '', ref ? {ref, tahap:p.length ? 'Final Payment' : 'DP', nominal:p.length ? Math.max(0, v - sum(p, x => x.nominal)) || null : null} : {}); },
