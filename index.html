@@ -70,7 +70,10 @@ select.v-Cancelled{background-color:var(--danger-soft);border-color:#e8b4bf;colo
 @media(min-width:761px){.hero .wrap{grid-template-columns:minmax(0,1fr) auto;align-items:center}.count{margin-top:0}}
 
 #gsState{margin-top:10px;font-size:15px;color:#5a3a50}
-@media(max-width:760px){#gsState{grid-area:4/1/5/3;font-size:14px;color:var(--muted)}#gsState:empty{display:none}}
+@media(max-width:760px){#gsState{grid-area:4/1/5/3;font-size:14px;color:var(--muted)}#gsState:empty{display:none}
+  /* Gagal menyimpan tetap terlihat di semua tab */
+  body.syncbad:not([data-tab=overview]) .hero{display:block}body.syncbad:not([data-tab=overview]) .hero .wrap>:not(.hi),body.syncbad:not([data-tab=overview]) .hi>:not(#gsState){display:none}
+  body.syncbad:not([data-tab=overview]) #gsState{margin:0}body.syncbad:not([data-tab=overview]) main{padding-top:18px}}
 
 /* Navigasi */
 .nav{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -103,6 +106,8 @@ main{padding-block:26px 90px;min-height:calc(100vh - 61px)}
   #moreBox:not([hidden]){display:grid;position:absolute;right:8px;bottom:calc(100% + 8px);min-width:180px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(36,37,58,.18)}
   #moreBox a{min-height:48px;font-size:16px;color:var(--ink)}
   main{min-height:100vh;padding-block:24px calc(100px + env(safe-area-inset-bottom))}
+  /* Sapaan hanya di Overview, tab lain langsung mulai dari judulnya */
+  body:not([data-tab=overview]) .hero{display:none}body:not([data-tab=overview]) main{padding-top:calc(24px + env(safe-area-inset-top))}
 }
 
 /* Panel */
@@ -382,7 +387,7 @@ async function call(c, body) {
   } finally { clearTimeout(t); }
 }
 const why = e => e.told ? e.message : 'Google Sheet could not be reached. Check your connection, the URL, and that access is set to Anyone.';
-const say = (t, bad) => { const s = el('gsState'); s.textContent = t; s.style.color = bad ? 'var(--danger)' : ''; };
+const say = (t, bad) => { const s = el('gsState'); s.textContent = t; s.style.color = bad ? 'var(--danger)' : ''; document.body.classList.toggle('syncbad', !!bad); };
 const clock = () => new Date().toTimeString().slice(0, 5);
 const later = ms => { clearTimeout(timer); timer = setTimeout(sync, ms); };
 async function sync() {
@@ -1097,7 +1102,7 @@ document.addEventListener('change', e => {
   else if (c === 'rsvp') patch('guests', id, {konfirmasi:el.value});
 });
 $('view').addEventListener('input', e => { const q = e.target.dataset.q; if (q) { ui.q[q] = e.target.value; render(); } });
-function route(first) { const h = location.hash.slice(1), t = TABS.some(x => x[0] === h) ? h : 'overview', moved = t !== ui.tab; ui.tab = t; render.force = true; render();
+function route(first) { const h = location.hash.slice(1), t = TABS.some(x => x[0] === h) ? h : 'overview', moved = t !== ui.tab; ui.tab = t; document.body.dataset.tab = t; render.force = true; render();
   ui.more = false; renderNav();
   const cur = document.querySelector('.nav .wrap>[aria-current]'); if (cur) $('nav').scrollTo({left:cur.offsetLeft - 60});
   if (moved && !first) scrollTo({top:0, behavior:'instant'}); }
