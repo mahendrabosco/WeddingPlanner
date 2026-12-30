@@ -73,7 +73,8 @@ select.v-Cancelled{background-color:var(--danger-soft);border-color:#e8b4bf;colo
 .nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;font-weight:600;font-size:15px;color:var(--muted);text-decoration:none}
 .nav a:hover{color:var(--ink)}
 .nav a[aria-current]{background:var(--blue-soft);color:var(--ink)}
-main{padding-block:26px 90px;min-height:60vh}
+/* Tinggi minimal ini membuat tab yang isinya pendek tetap bisa dibuka di posisi yang sama */
+main{padding-block:26px 90px;min-height:calc(100vh - 61px)}
 
 /* Panel */
 .cols{display:grid;gap:20px;align-items:start}
@@ -98,12 +99,66 @@ main{padding-block:26px 90px;min-height:60vh}
 .skey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--muted);margin-bottom:6px}
 .link{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:4px 0;min-height:32px;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
 .link:hover{text-decoration-color:var(--ink)}
-@media(max-width:560px){.need{grid-template-columns:minmax(0,1fr) 146px}.need .st{grid-column:1;grid-row:2}.need .do{grid-column:2;grid-row:1/span 2}.panel{padding:16px}}
+/* Yang sudah lunas tetap di daftar dengan latar hijau */
+.need.done,.owe.done{background:var(--good-soft);border:0;border-radius:12px;padding:12px 14px;margin:8px 0}.need.done+.need{border-top:0}
+@media(max-width:560px){
+  .panel{padding:16px}
+  .need{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:14px 0}
+  .need .nm{display:contents}.need .link{grid-row:1;grid-column:1}.need .st{grid-row:1;grid-column:2;justify-self:end}
+  .need .vn{grid-row:2;grid-column:1/-1}.need .payl{grid-row:3;grid-column:1/-1}.need .do{grid-row:4;grid-column:1/-1}.need.solo .do{display:none}
+  .need.side .st{grid-row:2;grid-column:1;justify-self:start}.need.side .do{grid-row:1/span 2;grid-column:2;width:146px}
+  .need.below .do{margin-top:8px}
+}
 
 .task{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
 .task:first-child{border-top:0}
 .task>div{flex:1}.task input{margin-top:5px}
 .task.done .link{color:var(--muted);text-decoration:line-through}
+
+/* Keterangan vendor, pembayaran, dan catatan dibuat berbeda supaya mudah dikenali */
+.vn{font-size:15px;color:var(--ink)}
+.payl{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:8px;padding:9px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;font-size:15px;line-height:1.35}.payl small{display:block;font-size:13px;color:var(--muted)}.payl b{font-weight:700}
+.done .payl{background:none;border:0;padding:0;margin-top:4px}
+.nx{font-size:14px;color:var(--pink-ink)}
+/* Panel ciut */
+.fold{display:flex;align-items:center;gap:8px;width:100%;font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;margin-block:-8px;text-align:left;cursor:pointer}
+.fold svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.fold[aria-expanded=false] svg{transform:rotate(-90deg)}
+.panel.off .head{margin:0}.brief{font-size:14px;color:var(--muted);text-align:right}
+/* Kalender */
+.evs .more{display:block}
+@media(max-width:480px){.fold{font-size:1.25rem;gap:6px}}
+.cal{display:grid;gap:22px 28px}
+@media(min-width:900px){.cal{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.calh .btn{width:44px;padding:0;font-size:22px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dn{font-size:13px;color:var(--muted);text-align:center;padding-bottom:2px}
+.day{font:600 14.5px/1.3 var(--fb);color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:6px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.day:hover{border-color:var(--muted)}.day em{font:500 12.5px/1.25 var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.day.b{background:var(--blue);border-color:var(--blue)}.day.p{background:var(--pink);border-color:var(--pink)}.day.r{background:var(--danger-soft);border-color:#e8b4bf;color:var(--danger)}.day.g{background:var(--good-soft);border-color:#9fcfb2;color:var(--good)}
+.day.now span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}.day.wed{border:2px solid var(--c-pink)}
+.day[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+@media(min-width:900px){.day{min-height:72px}}
+@media(max-width:899px){.day{align-items:center;justify-content:center;padding:0}.day em{display:none}}
+.ev{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;font:500 15px/1.35 var(--fb);color:inherit;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 0;cursor:pointer}
+.ev:first-child{border-top:0}.ev small{display:block;font-size:14px;color:var(--muted)}.ev:hover span:first-of-type{text-decoration:underline;text-underline-offset:4px}
+.pay.paid{background:var(--good-soft);border:0;border-radius:12px;padding:10px 12px;margin-top:8px}
+.paidv{background:var(--good-soft);border-color:#9fcfb2}.paidv .pay.paid{background:var(--surface)}
+.pgrid+.more{margin-top:10px}.more+.pgrid{margin-top:6px}
+.nbox{margin:8px 0 4px;padding:9px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;display:grid;gap:7px;font-size:14px;line-height:1.45}
+.nbox dt{font-size:13px;color:var(--muted);font-weight:600}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.top>:first-child{flex:1}.top .badge{flex:none}
+.owe{padding:12px 0;border-top:1px solid var(--line)}.owe:first-of-type{border-top:0}.head+.owe{border-top:0;padding-top:2px}
+.owe .bar,.pgrid .bar{height:10px;margin:8px 0}
+.on{font-weight:600;color:var(--ink);text-decoration-color:var(--line);text-underline-offset:4px;padding-block:4px}
+.amt{color:var(--pink-ink);font-size:14.5px}.amt b{font:700 1.15rem var(--fd)}
+.pgrid{display:grid;gap:20px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}
+.gt{font:600 1.15rem/1.2 var(--fd)}
+.tri{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;margin:12px 0 4px}
+.tri dt{font-size:13.5px;color:var(--muted)}.tri dd{font-weight:700;font-size:15.5px}.rem{color:var(--pink-ink)}
+@media(max-width:480px){.tri{grid-template-columns:1fr;gap:5px}.tri div{display:flex;justify-content:space-between;align-items:baseline}}
+.pay{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.pay>div:nth-child(2){flex:1}.pay input{margin-top:5px}.pay .nbox{flex:1 1 100%}.pay .badge{margin-top:4px}
+.panel>.head{flex-wrap:nowrap}.panel>.head h2{flex:1}.panel>.head .btn{flex:none}
 
 /* Angka */
 .big{font:700 2.1rem/1 var(--fd);letter-spacing:-.01em}
@@ -126,18 +181,43 @@ th{font-size:13.5px;font-weight:600;color:var(--muted);text-align:left;padding:8
 td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
 .r{text-align:right}td.r{white-space:nowrap}
 tr:last-child td{border-bottom:0}
+.nb{white-space:nowrap}
 tr.cat td{background:var(--blue-soft);font:600 15px var(--fd);padding-block:7px}
 tr.sum td{font-weight:700;background:var(--bg)}
-tr.off td{color:var(--muted)}
+tr.off td{color:var(--muted)}tr.done td{background:var(--good-soft)}
 .c1{min-width:180px}
+.slim{display:none}
+/* Di HP setiap baris menjadi satu blok: nama dan status di atas, rincian di bawah, tombol paling bawah */
 @media(max-width:760px){
-  .stack thead{display:none}.stack,.stack tbody,.stack tr,.stack td{display:block}
-  .stack tr{padding:12px 0;border-bottom:1px solid var(--line)}.stack tr.cat{padding:0;border:0}.stack tr.cat td{border-radius:8px;margin-top:10px;padding-inline:10px}
-  .stack tr:last-child{border:0}
-  .stack td{border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:right;white-space:normal}
-  .stack td[data-l]::before{content:attr(data-l);color:var(--muted);font-size:14px;text-align:left;flex:none}
-  .stack td.c1{display:block;text-align:left}.stack td:empty,.stack td.nil{display:none}.stack td select{width:auto}
-  .stack tr.sum td{background:none}
+  .wide{display:none}.slim{display:inline}
+  .stack thead{display:none}.stack,.stack tbody{display:block}
+  .stack tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .stack tr:last-child{border:0;padding-bottom:4px}
+  .stack tr.done{background:var(--good-soft);border:0;border-radius:12px;padding:12px 14px;margin:8px 0}.stack tr.done td{background:none}
+  /* Pemisah baris: setelah nama dan status, lalu sebelum tombol dan pilihan */
+  .stack tr:not(.cat)::after{content:"";order:2;flex:1 1 100%}.stack tr:not(.cat)::before{content:"";order:5;flex:1 1 100%}
+  .stack tr.cat{padding:18px 0 0;border:0}.stack tr.cat:first-child{padding-top:0}
+  .stack tr.cat td{flex:1 1 100%;border-radius:8px;padding:8px 12px}
+  .stack td{border:0;padding:0;text-align:left;white-space:normal;order:5}
+  .stack td:empty,.stack td.nil{display:none}
+  /* Isi sel nama ikut disusun langsung di baris */
+  .stack td.c1{display:contents}
+  .stack .c1 .link{order:1;flex:1 1 calc(100% - 154px);font-size:16.5px;line-height:1.3;padding:6px 0;text-decoration-color:transparent}
+  .stack .c1 .vn,.stack .c1 .nx{order:3;flex:1 1 100%;margin:0}.stack .c1 .nbox{order:4;flex:1 1 100%;margin:6px 0 2px}
+  .stack .st0{order:2;flex:none;margin-left:auto}
+  .stack .st0 select{width:138px;min-width:0;min-height:44px}
+  .stack .full{flex:1 1 100%;display:flex;justify-content:space-between;gap:14px}
+  .stack .full::before,.stack .lab::before{content:attr(data-l);color:var(--muted);font-size:13.5px;font-weight:500}
+  .stack .full{font-weight:700}.stack .lab{flex:1 1 0;order:7;font-weight:700;font-size:16.5px;line-height:1.3}.stack .lab .muted{font-weight:500}.stack .lab::before{display:block;margin-bottom:2px}
+  .stack .lab select{width:100%;min-width:0}
+  .stack .price{order:3;flex:1 1 0;font-weight:600}.stack .price .muted{font-weight:400}.stack .price+.st0+.go{order:3}.stack .price+.st0+.go .btn{min-height:32px}
+  .stack .done0{display:none}
+  .stack .lk{order:6;flex:0 1 auto;max-width:100%;font-size:14.5px;overflow-wrap:anywhere}.stack .lk>span{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}.stack .lk br{display:none}
+  .stack .lk a{display:inline-flex;align-items:center;min-height:44px}
+  .stack .go{order:8;flex:none;margin-left:auto}
+  .stack .go .quiet{padding:0;color:var(--ink);font-size:14.5px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+  .stack .bit{order:3;flex:none}
+  .stack .bit+.bit:not(.nil)::before{content:"·";margin-right:14px;color:var(--muted)}
 }
 /* Daftar tugas selesai yang bisa dibuka */
 .more{font:600 15px var(--fb);color:var(--c-blue);background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left}
@@ -348,7 +428,7 @@ const COLS = ['items','vendors','payments','tasks','guests','scenarios','scenrow
 const TABS = [['overview','Overview'],['needs','Needs'],['vendors','Vendors'],['payments','Payments'],['tasks','Tasks'],['guests','Guests'],['scenarios','Scenarios']];
 
 const S = {settings:{}}; COLS.forEach(c => S[c] = {});
-const ui = {tab:'overview', need:'belum', q:{vendor:'',tamu:''}, vkat:'', vst:'', pihak:''};
+const ui = {tab:'overview', need:'semua', q:{vendor:'',tamu:''}, vkat:'', vst:'', pihak:''};
 let db = null, state = 'loading', form = null;
 const list = c => Object.entries(S[c]).map(([id, d]) => ({id, ...d})).sort((a, b) => N(a.order) - N(b.order) || String(a.id).localeCompare(b.id));
 
@@ -489,16 +569,34 @@ const isDone = it => info(it).steps[3];
 function nextStep(it) {
   const f = info(it), inc = f.host ? (f.own2 ? f.own2.nama+', Included in '+f.host : 'Included in '+f.host) : '';
   if (inc && (!f.first || f.steps[3])) return {label:'', sub:inc};
-  if (f.steps[3]) return {label:'Fully Paid', sub: f.vendor ? f.vendor.nama : 'No Vendor'};
+  if (f.steps[3]) return {label:'Fully Paid', sub: f.part ? 'Included in '+f.vendor.nama : f.vendor ? f.vendor.nama : 'No Vendor', paid: f.part ? 0 : f.paid};
   if (f.part) return {label:'', sub: 'Included in '+f.vendor.nama};
-  if (!f.steps[0]) { const k = list('vendors').filter(v => related(it.kategori, v.kategori) && v.status !== 'Cancelled').length; return {label:'Choose Vendor', act:'item', id:it.id, sub: k ? k+(k === 1 ? ' Vendor Option' : ' Vendor Options') : 'No Vendor Options Yet'}; }
+  if (!f.steps[0]) return {label:'Choose Vendor', act:'item', id:it.id, sub:''};
   if (f.own && !f.steps[1]) return {label:'Add Cost', act:'item', id:it.id, sub:'No Vendor'};
   if (!f.steps[1]) return {label:'Mark as Deal', act:'deal', id:f.vid, sub:inc || f.vendor.nama};
   if (!f.own && !N(f.vendor.harga)) return {label:'Add Price', act:'vendor', id:f.vid, sub:inc || f.vendor.nama};
   const due = paysOf(f.ref).filter(p => !p.paid).sort(byDue)[0], who = f.own ? 'No Vendor' : inc || f.vendor.nama;
-  if (due) return {label:'Mark as Paid', act:'pay', id:due.id, sub:who+', '+due.tahap+' '+short(N(due.nominal))+(due.deadline ? ', '+tgl(due.deadline) : '')};
-  return {label:'Add Payment', act:'newpay', id:f.ref, sub:who+', Remaining '+short((f.own ? f.price : N(f.vendor.harga)) - paidOf(f.ref))};
+  const total = f.own ? f.price : N(f.vendor.harga), left = Math.max(0, total - paidOf(f.ref));
+  if (due) return {label:'Mark as Paid', act:'pay', id:due.id, sub:who, left, stage:due.tahap, date:tgl(due.deadline) || 'No Deadline Yet'};
+  return {label:'Add Payment', act:'newpay', id:f.ref, sub:who, left};
 }
+/* Ringkasan bayar per vendor (atau kebutuhan tanpa vendor): total, sudah dibayar, sisa */
+function payGroups() {
+  const refs = new Set(list('payments').map(p => p.ref));
+  list('vendors').forEach(v => { if (v.status === 'Deal' && N(v.harga) && !liveVendor(v.incl)) refs.add('v:'+v.id); });
+  active().forEach(i => { if (i.sumber === 'sendiri' && N(i.biaya)) refs.add('i:'+i.id); });
+  return [...refs].map(ref => {
+    const id = String(ref || '').slice(2), src = (ref && (ref[0] === 'v' ? S.vendors[id] : S.items[id])) || {}, pays = paysOf(ref).sort((a, b) => (a.paid ? 1 : 0) - (b.paid ? 1 : 0) || byDue(a, b));
+    const total = N(ref && ref[0] === 'v' ? src.harga : src.biaya), paid = sum(pays.filter(p => p.paid), p => p.nominal), open = pays.filter(p => !p.paid);
+    return {ref, id, vendor:ref && ref[0] === 'v', nama:refName(ref), pays, total, paid, next:open[0], left:total ? Math.max(0, total - paid) : sum(open, p => p.nominal)};
+  }).sort((a, b) => (a.left ? 0 : 1) - (b.left ? 0 : 1) || byDue(a.next || {}, b.next || {}) || a.nama.localeCompare(b.nama));
+}
+const payBadge = g => !g.left && g.paid ? '<span class="badge f">Fully Paid</span>' : g.paid ? '<span class="badge b">DP Paid</span>' : '<span class="badge">Not Paid Yet</span>';
+const payBar = g => g.total ? '<div class="bar" role="img" aria-label="Paid '+rp(g.paid)+' of '+rp(g.total)+'"><i style="width:'+Math.min(100, g.paid / g.total * 100)+'%;background:var(--c-pink)"></i></div>' : '';
+/* Kotak catatan: isi berupa pasangan [label, html] */
+const noteBox = a => { a = a.filter(x => x[1]); return a.length ? '<dl class="nbox">'+a.map(([l, t]) => '<div><dt>'+l+'</dt><dd>'+t+'</dd></div>').join('')+'</dl>' : ''; };
+const payLine = n => n.paid ? '<div class="payl"><div><small>Paid</small><b class="ok">'+rp(n.paid)+'</b></div></div>'
+  : n.left ? '<div class="payl"><div><small>Remaining</small><b class="rem">'+rp(n.left)+'</b></div>'+(n.stage ? '<div><small>'+esc(n.stage)+'</small><b>'+esc(n.date)+'</b></div>' : '')+'</div>' : '';
 const byDue = (a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999');
 function payStatus(p) {
   if (p.paid) return ['Paid','g'];
@@ -550,9 +648,39 @@ const sel = (act, id, arr, cur, label, cls) => '<select class="'+(cls||'')+'" da
 const empty = t => '<p class="empty">'+t+'</p>';
 
 function needRow(it) {
-  const n = nextStep(it);
-  return '<div class="need"><div><button type="button" class="link t" data-act="item" data-id="'+esc(it.id)+'">'+esc(it.nama)+'</button><div class="muted">'+esc(n.sub)+'</div></div>'+statusHTML(it)+
+  const n = nextStep(it), kind = !n.act ? 'solo' : n.sub ? 'below' : 'side';
+  return '<div class="need '+kind+(isDone(it) ? ' done' : '')+'"><div class="nm"><button type="button" class="link t" data-act="item" data-id="'+esc(it.id)+'">'+esc(it.nama)+'</button>'+(n.sub ? '<div class="vn">'+esc(n.sub)+'</div>' : '')+payLine(n)+'</div>'+statusHTML(it)+
     '<div class="do">'+(n.act ? btn(n.label, n.act, n.id) : '')+'</div></div>';
+}
+/* Panel yang bisa diciutkan. Pilihannya diingat di perangkat ini. */
+const MINKEY = 'wedding-planner-panels';
+try { ui.min = JSON.parse(localStorage.getItem(MINKEY)) || {}; } catch (e) { ui.min = {}; }
+function pnl(key, name, side, body, brief) {
+  const off = !!(ui.min || {})[key];
+  return '<section class="panel'+(off ? ' off' : '')+'"><div class="head"><h2><button type="button" class="fold" data-act="fold" data-id="'+key+'" aria-expanded="'+!off+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg><span>'+name+'</span></button></h2>'+(off ? '<span class="brief">'+brief+'</span>' : side)+'</div>'+(off ? '' : body)+'</section>';
+}
+/* Vendor yang sudah lunas dilipat, seperti tugas yang sudah selesai */
+function paidOff(show) {
+  const done = payGroups().filter(g => !g.left && g.paid); if (!done.length) return '';
+  return '<button type="button" class="more" data-act="paidtoggle" aria-expanded="'+!!ui.paidOpen+'">'+(ui.paidOpen ? 'Hide Fully Paid Vendors' : 'See Fully Paid Vendors ('+done.length+')')+'</button>'+(ui.paidOpen ? show(done) : '');
+}
+/* Kalender pembayaran: tanggal deadline, atau tanggal dibayar kalau deadline kosong */
+const payDate = p => isDate(p.deadline) ? p.deadline : isDate(p.paid) ? p.paid : '';
+function calendar() {
+  const all = list('payments').filter(payDate).sort((a, b) => payDate(a).localeCompare(payDate(b))), next = all.find(p => !p.paid);
+  const key = ui.cal || (next ? payDate(next) : today()).slice(0, 7), [y, m] = key.split('-').map(Number), pad = n => String(n).padStart(2, '0');
+  const lead = (new Date(y, m-1, 1).getDay() + 6) % 7, days = new Date(y, m, 0).getDate(), mine = all.filter(p => payDate(p).startsWith(key));
+  let g = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d => '<span class="dn">'+d+'</span>').join('') + '<i></i>'.repeat(lead);
+  for (let d = 1; d <= days; d++) {
+    const iso = key+'-'+pad(d), ps = mine.filter(p => payDate(p) === iso), open = ps.filter(p => !p.paid), c = !ps.length ? '' : !open.length ? 'g' : until(iso) < 0 ? 'r' : until(iso) <= 14 ? 'p' : 'b';
+    g += '<button type="button" class="day '+(c ? 'has '+c : '')+(iso === today() ? ' now' : '')+(iso === S.settings.date ? ' wed' : '')+'" data-act="calday" data-id="'+iso+'" aria-pressed="'+(ui.calDay === iso)+'" aria-label="'+d+' '+MONF[m-1]+' '+y+(ps.length ? ', '+ps.length+(ps.length === 1 ? ' payment' : ' payments') : '')+(iso === S.settings.date ? ', Wedding Day' : '')+'"><span>'+d+'</span>'+
+      ps.slice(0, 2).map(p => '<em>'+esc(refName(p.ref))+'</em>').join('')+(ps.length > 2 ? '<em>+'+(ps.length-2)+' More</em>' : '')+'</button>';
+  }
+  const day = ui.calDay && ui.calDay.startsWith(key) ? ui.calDay : '', show = day ? mine.filter(p => payDate(p) === day) : mine;
+  const rows = show.map(p => { const [l, c] = payStatus(p), [, , dd] = ymd(payDate(p)); return '<button type="button" class="ev'+(p.paid ? ' paid' : '')+'" data-act="payedit" data-id="'+esc(p.id)+'"><strong>'+dd+' '+MON[m-1]+'</strong><span>'+esc(refName(p.ref))+'<small>'+esc(p.tahap)+' '+rp(N(p.nominal))+'</small></span><span class="badge '+(p.paid ? 'g' : c)+'">'+(p.paid ? 'Paid' : l)+'</span></button>'; }).join('');
+  const jump = next && payDate(next).slice(0, 7) !== key ? '<button type="button" class="more" data-act="calgo" data-id="'+payDate(next).slice(0, 7)+'">Go to Next Payment, '+tgl(payDate(next))+'</button>' : '';
+  return '<div class="cal"><div><div class="calh"><button type="button" class="btn" data-act="calgo" data-id="'+(m === 1 ? (y-1)+'-12' : y+'-'+pad(m-1))+'" data-k="prev" aria-label="Previous Month">&lsaquo;</button><h3 aria-live="polite">'+MONF[m-1]+' '+y+'</h3><button type="button" class="btn" data-act="calgo" data-id="'+(m === 12 ? (y+1)+'-01' : y+'-'+pad(m+1))+'" data-k="next" aria-label="Next Month">&rsaquo;</button></div><div class="grid7">'+g+'</div></div>'+
+    '<div class="evs">'+(day ? '<div class="top"><h3>'+tgl(day)+'</h3><button type="button" class="more" data-act="calday" data-id="'+day+'">Show the Whole Month</button></div>' : '')+(rows || '<p class="empty">'+(day ? 'No payments on this day.' : 'No payments this month.')+'</p>')+(day ? '<button type="button" class="more" data-act="caladd" data-id="'+day+'">Add Payment on '+tgl(day)+'</button>' : '')+jump+'</div></div>';
 }
 function taskRow(t) {
   const done = t.status === 'Done', late = !done && isDate(t.tanggal) && until(t.tanggal) < 0;
@@ -570,34 +698,34 @@ const noTasks = () => empty(list('tasks').length ? 'All tasks are completed.' : 
 const V = {
 overview() {
   const all = active(), open = all.filter(i => !isDone(i)), tasks = list('tasks'), topen = tasks.filter(t => t.status !== 'Done');
-  const pays = list('payments').filter(p => !p.paid).sort(byDue).slice(0, 5), m = money(), g = list('guests');
+  const groups = payGroups(), owed = groups.filter(g => g.left), m = money(), g = list('guests');
   const w = n => m.budget ? Math.max(0, Math.min(100, n / m.budget * 100)) : 0, over = m.deal > m.budget;
-  return '<div class="cols"><div class="stackp"><section class="panel"><div class="head"><h2>Vendor Overview</h2>'+btn('Add Need','item','','main')+'</div>'+
-    (open.length ? open.map(needRow).join('') : empty(all.length ? 'Every need is fully paid.' : 'No needs yet. Add the first one, such as the venue.'))+'</section></div>'+
-  '<div class="stackp"><section class="panel"><div class="head"><h2>Tasks: '+topen.length+' Left</h2>'+btn('Add Task','task','','main')+'</div>'+
-    (topen.length ? topen.slice(0, 8).map(taskRow).join('') : noTasks())+(topen.length > 8 ? '<p style="padding-block:8px"><a href="#tasks">See All Tasks</a></p>' : '')+doneTasks()+'</section>'+
-  '<section class="panel"><div class="head"><h2>Upcoming Payments</h2>'+btn('Add Payment','newpay','','main')+'</div>'+
-    (pays.length ? pays.map(p => { const [l, c] = payStatus(p); return '<div class="task"><div><button type="button" class="link" data-act="payedit" data-id="'+esc(p.id)+'">'+esc(refName(p.ref))+'</button><div class="muted">'+esc(p.tahap)+' '+short(N(p.nominal))+(p.deadline ? ', '+tgl(p.deadline) : '')+'</div></div><span class="badge '+c+'">'+l+'</span></div>'; }).join('') : empty('No bills yet. They show up here once you add a vendor payment.'))+'</section>'+
-  '<section class="panel"><div class="head"><h2>Budget</h2>'+btn('Edit','settings')+'</div><p class="big num">'+rp(m.budget)+'</p>'+
+  return '<div class="cols"><div class="stackp">'+pnl('needs', 'Vendor Overview', btn('Add Need','item','','main'), all.length ? all.map(needRow).join('') : empty('No needs yet. Add the first one, such as the venue.'), (all.length-open.length)+' of '+all.length+' Paid')+'</div>'+
+  '<div class="stackp">'+pnl('tasks', 'Tasks: '+topen.length+' Left', btn('Add Task','task','','main'),
+    (topen.length ? topen.slice(0, 8).map(taskRow).join('') : noTasks())+(topen.length > 8 ? '<p style="padding-block:8px"><a href="#tasks">See All Tasks</a></p>' : '')+doneTasks(), (tasks.length-topen.length)+' Done')+
+  pnl('pays', 'Payments', btn('Add Payment','newpay','','main'),
+    (owed.length ? owed.map(g => { const [l, c] = g.next ? payStatus(g.next) : ['No Deadline Yet','']; return '<div class="owe"><div class="top"><a href="#payments" class="on">'+esc(g.nama)+'</a><span class="badge '+c+'">'+l+'</span></div><div class="amt">Remaining <b>'+rp(g.left)+'</b></div>'+payBar(g)+'<div class="muted">'+(g.total ? 'Paid '+rp(g.paid)+' of '+rp(g.total) : 'No Price Yet')+(g.next ? '<br>Next: '+esc(g.next.tahap)+' '+rp(N(g.next.nominal))+(g.next.deadline ? ', '+tgl(g.next.deadline) : '') : '')+'</div></div>'; }).join('') : empty('No remaining payments. They show up here once a vendor is a deal.'))+
+    paidOff(a => a.map(g => '<div class="owe done"><div class="top"><a href="#payments" class="on">'+esc(g.nama)+'</a><span class="badge f">Fully Paid</span></div><div class="muted">Paid '+rp(g.paid)+'</div></div>').join('')), 'Remaining '+rp(sum(owed, g => g.left)))+
+  pnl('budget', 'Budget', btn('Edit','settings'), '<p class="big num">'+rp(m.budget)+'</p>'+
     '<div class="bar" role="img" aria-label="Paid '+rp(m.paid)+', remaining payments '+rp(Math.max(0, m.deal-m.paid))+'"><i style="width:'+w(m.paid)+'%;background:var(--c-pink)"></i><i style="width:'+Math.min(100-w(m.paid), w(m.deal-m.paid))+'%;background:var(--pink)"></i></div>'+
     '<dl class="kv"><div><dt style="--k:var(--c-pink)">Paid</dt><dd>'+rp(m.paid)+'</dd></div><div><dt style="--k:var(--pink)">Remaining Payments</dt><dd>'+rp(Math.max(0, m.deal-m.paid))+'</dd></div>'+
     '<div><dt>'+(over ? 'Over Budget' : 'Budget Left')+'</dt><dd class="'+(over ? 'bad' : '')+'">'+rp(Math.abs(m.budget-m.deal))+'</dd></div><div><dt>Current Estimate</dt><dd>'+rp(m.est+m.cad)+'</dd></div></dl>'+
-    (m.noEst ? '<p class="muted" style="margin-top:10px">'+m.noEst+' of '+m.count+' needs have no estimate yet.</p>' : '')+'</section>'+
-  '<section class="panel"><div class="head"><h2>Guests</h2><a href="#guests">See Guest List</a></div><p class="big num">'+nf.format(sum(g, x => x.jumlah))+' People</p><dl class="kv" style="margin-top:14px">'+
-    SIDES.map(([p, l]) => '<div><dt>'+l+'</dt><dd>'+nf.format(sum(g.filter(x => x.pihak === p), x => x.jumlah))+'</dd></div>').join('')+'</dl></section></div></div>';
+    (m.noEst ? '<p class="muted" style="margin-top:10px">'+m.noEst+' of '+m.count+' needs have no estimate yet.</p>' : ''), rp(m.budget))+
+  pnl('guests', 'Guests', '<a href="#guests">See Guest List</a>', '<p class="big num">'+nf.format(sum(g, x => x.jumlah))+' People</p><dl class="kv" style="margin-top:14px">'+
+    SIDES.map(([p, l]) => '<div><dt>'+l+'</dt><dd>'+nf.format(sum(g.filter(x => x.pihak === p), x => x.jumlah))+'</dd></div>').join('')+'</dl>', nf.format(sum(g, x => x.jumlah))+' People')+'</div></div>';
 },
 needs() {
   const m = money(), all = list('items').filter(i => ui.need === 'semua' || (!i.skip && (ui.need === 'beres') === isDone(i)));
   let body = ''; const cats = [...KAT, ...new Set(all.map(i => i.kategori).filter(k => !KAT.includes(k)))];
   cats.forEach(k => { const rows = all.filter(i => i.kategori === k); if (!rows.length) return;
     body += '<tr class="cat"><td colspan="7">'+esc(k || 'No Category')+'</td></tr>' + rows.map(i => { const f = info(i), n = nextStep(i);
-      return '<tr class="'+(i.skip ? 'off' : '')+'"><td class="c1"><button type="button" class="link" data-act="item" data-id="'+esc(i.id)+'">'+esc(i.nama)+'</button><div class="muted">'+esc(i.skip ? 'Not Needed' : n.sub)+(i.catatan ? '<br>'+esc(i.catatan) : '')+'</div></td>'+
-      '<td data-l="Status">'+(i.skip ? '' : statusHTML(i))+'</td><td class="r" data-l="Estimate">'+(estOf(i).inc ? '<span class="muted">Included</span>' : estOf(i).value ? rp(estOf(i).value) : '<span class="muted">Not Set</span>')+'</td>'+
-      '<td class="r'+(f.price ? '' : ' nil')+'" data-l="Deal Price">'+(f.price ? rp(f.price) : '')+'</td><td class="r'+(f.paid ? '' : ' nil')+'" data-l="Paid">'+(f.paid ? rp(f.paid) : '')+'</td><td class="r'+(f.price ? '' : ' nil')+'" data-l="Remaining">'+(f.price ? rp(Math.max(0, f.price-f.paid)) : '')+'</td>'+
-      '<td class="r">'+(!i.skip && n.act ? btn(n.label, n.act, n.id) : '')+'</td></tr>'; }).join(''); });
+      return '<tr class="'+(i.skip ? 'off' : isDone(i) ? 'done' : '')+'"><td class="c1"><button type="button" class="link" data-act="item" data-id="'+esc(i.id)+'">'+esc(i.nama)+'</button>'+(i.skip || n.sub ? '<div class="vn">'+esc(i.skip ? 'Not Needed' : n.sub)+'</div>' : '')+(!i.skip && n.stage ? '<div class="nx">Next: '+esc(n.stage)+', '+esc(n.date)+'</div>' : '')+noteBox([['Notes', esc(i.catatan)]])+'</td>'+
+      '<td class="st0" data-l="Status">'+(i.skip ? '' : statusHTML(i))+'</td><td class="r lab'+(estOf(i).inc || f.price ? ' done0' : '')+'" data-l="Estimate">'+(estOf(i).inc ? '<span class="muted">Included</span>' : estOf(i).value ? rp(estOf(i).value) : '<span class="muted">Not Set</span>')+'</td>'+
+      '<td class="r full'+(f.price ? '' : ' nil')+'" data-l="Deal Price">'+(f.price ? rp(f.price) : '')+'</td><td class="r full'+(f.paid ? '' : ' nil')+'" data-l="Paid">'+(f.paid ? rp(f.paid) : '')+'</td><td class="r full'+(f.price ? '' : ' nil')+'" data-l="Remaining">'+(f.price ? '<span class="rem">'+rp(Math.max(0, f.price-f.paid))+'</span>' : '')+'</td>'+
+      '<td class="r go">'+(!i.skip && n.act ? btn(n.label, n.act, n.id) : '')+'</td></tr>'; }).join(''); });
   return '<div class="head"><h2>Needs and Budget</h2>'+btn('Add Need','item','','main')+'</div>'+
     '<dl class="stats"><div><dt>Total Budget</dt><dd>'+rp(m.budget)+'</dd></div><div><dt>Estimate + '+nf1.format(m.pct)+'% Reserve</dt><dd>'+rp(m.est+m.cad)+'</dd></div><div><dt>Deal Price</dt><dd>'+rp(m.deal)+'</dd></div><div><dt>Paid</dt><dd>'+rp(m.paid)+'</dd></div></dl>'+
-    '<div class="tools">'+sel('need','',[['belum','Still to Do'],['beres','Fully Paid'],['semua','All Needs']],ui.need,'Show needs')+'</div>'+
+    '<div class="tools">'+sel('need','',[['semua','All Needs'],['belum','Still to Do'],['beres','Fully Paid']],ui.need,'Show needs')+'</div>'+
     (m.loose.length ? '<p class="empty" style="margin-bottom:16px">Deals not linked to a need yet: '+m.loose.map(v => '<button type="button" class="link" data-act="vendor" data-id="'+esc(v.id)+'">'+esc(v.nama)+'</button>').join(', ')+'</p>' : '')+
     (body ? '<section class="panel"><table class="stack"><thead><tr><th>Need</th><th>Status</th><th class="r">Estimate</th><th class="r">Deal Price</th><th class="r">Paid</th><th class="r">Remaining</th><th></th></tr></thead><tbody>'+body+'</tbody></table></section>' : empty('No needs in this view.'));
 },
@@ -606,21 +734,27 @@ vendors() {
   const rows = all.filter(v => (!ui.vkat || v.kategori === ui.vkat) && (!ui.vst || (ui.vst === '-' ? !v.status : v.status === ui.vst)) && (!q || [v.nama,v.paket,v.include,v.notes,v.sosmed].join(' ').toLowerCase().includes(q)));
   let body = '';
   [...KAT, ...new Set(rows.map(v => v.kategori).filter(k => !KAT.includes(k)))].forEach(k => { const r = rows.filter(v => v.kategori === k); if (!r.length) return;
-    body += '<tr class="cat"><td colspan="6">'+esc(k || 'No Category')+' ('+r.length+')</td></tr>'+r.map(v => { const used = itemsOf(v.id).map(i => i.nama).join(', '), inf = [v.paket, v.include, v.notes, used && 'For '+used].filter(Boolean).map(esc).join('<br>');
-      const kontak = [v.cp && ext(v.cpUrl || v.cp, /wa\.me/.test(v.cp) ? 'WhatsApp' : v.cp), v.sosmed && ext(v.sosmedUrl, v.sosmed)].filter(Boolean).join('<br>');
-      return '<tr><td class="c1"><button type="button" class="link" data-act="vendor" data-id="'+esc(v.id)+'">'+esc(v.nama)+'</button>'+(inf ? '<div class="muted">'+inf+'</div>' : '')+'</td><td class="'+(kontak ? '' : 'nil')+'" data-l="Contact"><span>'+kontak+'</span></td><td class="'+(v.link ? '' : 'nil')+'" data-l="Document">'+(v.link ? ext(v.link, 'Pricelist') : '')+'</td><td class="r'+(N(v.harga) || liveVendor(v.incl) ? '' : ' nil')+'" data-l="Price">'+(liveVendor(v.incl) ? '<span class="muted" style="white-space:normal">Included in '+esc(S.vendors[v.incl].nama)+'</span>' : N(v.harga) ? rp(v.harga) : '')+'</td><td data-l="Status">'+sel('vstatus', v.id, VST, v.status, 'Status '+v.nama, VST.includes(v.status) ? 'v-'+v.status : '')+'</td><td class="r">'+btn('Edit','vendor',v.id,'quiet')+'</td></tr>'; }).join(''); });
+    body += '<tr class="cat"><td colspan="6">'+esc(k || 'No Category')+' ('+r.length+')</td></tr>'+r.map(v => { const used = itemsOf(v.id).map(i => '<span class="nb">'+esc(i.nama)+'</span>').join(', '), inf = noteBox([['Covers', used], ['Package', esc(v.paket)], ['Includes', esc(v.include)], ['Notes', esc(v.notes)]]);
+      const kontak = [v.cp && ext(v.cpUrl || v.cp, /wa\.me/.test(v.cp) ? 'WhatsApp' : v.cp), v.sosmed && (/instagram\.com/.test(v.sosmedUrl || '') ? '<span class="wide">'+ext(v.sosmedUrl, v.sosmed)+'</span><span class="slim">'+ext(v.sosmedUrl, 'Instagram')+'</span>' : ext(v.sosmedUrl, v.sosmed))].filter(Boolean).join('<br>');
+      return '<tr><td class="c1"><button type="button" class="link" data-act="vendor" data-id="'+esc(v.id)+'">'+esc(v.nama)+'</button>'+inf+'</td><td class="lk'+(kontak ? '' : ' nil')+'" data-l="Contact"><span>'+kontak+'</span></td><td class="lk'+(v.link ? '' : ' nil')+'" data-l="Document">'+(v.link ? ext(v.link, 'Pricelist') : '')+'</td><td class="r price" data-l="Price">'+(liveVendor(v.incl) ? '<span class="muted" style="white-space:normal">Included in '+esc(S.vendors[v.incl].nama)+'</span>' : N(v.harga) ? rp(v.harga) : '<span class="slim muted">No Price Yet</span>')+'</td><td class="st0" data-l="Status">'+sel('vstatus', v.id, VST, v.status, 'Status '+v.nama, VST.includes(v.status) ? 'v-'+v.status : '')+'</td><td class="r go">'+btn('Edit','vendor',v.id,'quiet')+'</td></tr>'; }).join(''); });
   const c = s => all.filter(v => (v.status||'') === s).length;
   return '<div class="head"><h2>Vendors</h2>'+btn('Add Vendor','vendor','','main')+'</div><dl class="stats"><div><dt>Deal</dt><dd>'+c('Deal')+'</dd></div><div><dt>Chosen</dt><dd>'+c('Chosen')+'</dd></div><div><dt>Surveying</dt><dd>'+c('Surveying')+'</dd></div><div><dt>Cancelled</dt><dd>'+c('Cancelled')+'</dd></div></dl>'+
     '<div class="tools"><input id="q-vendor" data-q="vendor" type="search" placeholder="Search name or package" aria-label="Search vendors" value="'+esc(ui.q.vendor)+'">'+sel('vkat','',[['','All Categories'],...KAT],ui.vkat,'Filter by category')+sel('vst','',[['','All Statuses'],...VST],ui.vst,'Filter by status')+'</div>'+
     (body ? '<section class="panel"><table class="stack"><thead><tr><th>Vendor</th><th>Contact</th><th>Document</th><th class="r">Price</th><th>Status</th><th></th></tr></thead><tbody>'+body+'</tbody></table></section>' : empty(all.length ? 'No vendors match this search.' : 'No vendors yet.'));
 },
 payments() {
-  const p = list('payments').sort((a, b) => (a.paid ? 1 : 0) - (b.paid ? 1 : 0) || byDue(a, b)), m = money(), un = p.filter(x => !x.paid);
-  const soon = sum(un.filter(x => isDate(x.deadline) && until(x.deadline) <= 30), x => x.nominal), late = un.filter(x => isDate(x.deadline) && until(x.deadline) < 0).length;
-  return '<div class="head"><h2>Payments</h2>'+btn('Add Payment','newpay','','main')+'</div><dl class="stats"><div><dt>Paid</dt><dd>'+rp(m.paid)+'</dd></div><div><dt>Scheduled and Unpaid</dt><dd>'+rp(sum(un, x => x.nominal))+'</dd></div><div><dt>Due in 30 Days</dt><dd>'+rp(soon)+'</dd></div><div><dt>Overdue</dt><dd class="'+(late ? 'bad' : '')+'">'+late+'</dd></div></dl>'+
-    (p.length ? '<section class="panel"><table class="stack"><thead><tr><th>For</th><th>Stage</th><th class="r">Amount</th><th>Deadline</th><th>Status</th><th>Paid</th><th></th></tr></thead><tbody>'+p.map(x => { const [l, c] = payStatus(x);
-      return '<tr><td class="c1"><button type="button" class="link" data-act="payedit" data-id="'+esc(x.id)+'">'+esc(refName(x.ref))+'</button>'+(x.notes || x.bukti ? '<div class="muted">'+esc(x.notes||'')+(x.bukti ? ' '+ext(x.bukti,'Proof of Payment') : '')+'</div>' : '')+'</td><td data-l="Stage">'+esc(x.tahap)+'</td><td class="r" data-l="Amount">'+rp(N(x.nominal))+'</td><td data-l="Deadline">'+(tgl(x.deadline) || 'Not Set')+(!x.paid && isDate(x.deadline) ? ' <span class="muted">'+(until(x.deadline) >= 0 ? until(x.deadline)+' Days Left' : (-until(x.deadline))+' Days Late')+'</span>' : '')+'</td><td data-l="Status"><span class="badge '+c+'">'+l+'</span></td><td data-l="Paid"><label style="display:inline-flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-ch="paid" data-id="'+esc(x.id)+'"'+(x.paid ? ' checked' : '')+' aria-label="Paid: '+esc(refName(x.ref))+' '+esc(x.tahap)+'">'+tgl(x.paid)+'</label></td><td class="r">'+btn('Edit','payedit',x.id,'quiet')+'</td></tr>'; }).join('')+'</tbody></table></section>'
-    : empty('No payments yet. Add a DP, installment, or final payment once a vendor is a deal.'));
+  const g = payGroups(), un = list('payments').filter(x => !x.paid && isDate(x.deadline));
+  const soon = sum(un.filter(x => until(x.deadline) <= 30), x => x.nominal), late = un.filter(x => until(x.deadline) < 0).length;
+  const row = x => { const [l, c] = payStatus(x), d = isDate(x.deadline) ? until(x.deadline) : null;
+    return '<div class="pay'+(x.paid ? ' paid' : '')+'"><input type="checkbox" data-ch="paid" data-id="'+esc(x.id)+'"'+(x.paid ? ' checked' : '')+' aria-label="Paid: '+esc(refName(x.ref))+' '+esc(x.tahap)+'"><div><button type="button" class="link" data-act="payedit" data-id="'+esc(x.id)+'">'+esc(x.tahap)+'</button><div class="muted">'+
+      (x.paid ? 'Paid on '+tgl(x.paid) : d === null ? 'No deadline yet' : 'Due '+tgl(x.deadline)+', '+(d >= 0 ? d+' Days Left' : -d+' Days Late'))+(x.bukti ? '<br>'+ext(x.bukti, 'Proof of Payment') : '')+'</div></div><div class="r"><b>'+rp(N(x.nominal))+'</b><br><span class="badge '+c+'">'+(x.paid ? 'Paid' : l)+'</span></div>'+noteBox([['Notes', esc(x.notes)]])+'</div>'; };
+  const cards = a => a.length ? '<div class="pgrid">'+a.map(x => '<section class="panel'+(x.left || !x.paid ? '' : ' paidv')+'"><div class="top"><button type="button" class="link gt" data-act="'+(x.vendor ? 'vendor' : 'item')+'" data-id="'+esc(x.id)+'">'+esc(x.nama)+'</button>'+payBadge(x)+'</div>'+
+      '<dl class="tri"><div><dt>Total</dt><dd>'+(x.total ? rp(x.total) : 'Not Set')+'</dd></div><div><dt>Paid</dt><dd>'+rp(x.paid)+'</dd></div><div><dt>Remaining</dt><dd class="rem">'+rp(x.left)+'</dd></div></dl>'+payBar(x)+
+      x.pays.map(row).join('')+(x.left > (x.total ? sum(x.pays.filter(q => !q.paid), q => q.nominal) : 0) ? '<button type="button" class="more" data-act="newpay" data-id="'+esc(x.ref)+'">Add Payment for This Vendor</button>'.replace('Vendor<', x.vendor ? 'Vendor<' : 'Need<') : '')+'</section>').join('')+'</div>' : '';
+  return '<div class="head"><h2>Payments</h2>'+btn('Add Payment','newpay','','main')+'</div><dl class="stats"><div><dt>Total Price</dt><dd>'+rp(sum(g, x => x.total))+'</dd></div><div><dt>Paid</dt><dd>'+rp(sum(g, x => x.paid))+'</dd></div><div><dt>Remaining</dt><dd>'+rp(sum(g, x => x.left))+'</dd></div><div><dt>Due in 30 Days</dt><dd>'+rp(soon)+'</dd></div>'+(late ? '<div><dt>Overdue</dt><dd class="bad">'+late+'</dd></div>' : '')+'</dl>'+
+    pnl('cal', 'Payment Calendar', '', calendar(), un.length+(un.length === 1 ? ' Deadline' : ' Deadlines'))+'<div style="height:20px"></div>'+
+    (g.length ? cards(g.filter(x => x.left || !x.paid))+paidOff(cards)
+    : empty('No payments yet. Vendors show up here once they are a deal and have a price.'));
 },
 tasks() {
   const all = list('tasks'), rows = all.filter(t => t.status !== 'Done'), done = all.filter(t => t.status === 'Done').length;
@@ -634,7 +768,7 @@ guests() {
   const o = f => nf.format(sum(all.filter(f), g => g.jumlah));
   return '<div class="head"><h2>Guest List</h2>'+btn('Add Guest','guest','','main')+'</div><dl class="stats"><div><dt>Total People</dt><dd>'+o(() => true)+'</dd></div>'+SIDES.map(([p, l]) => '<div><dt>'+l+'</dt><dd>'+o(g => g.pihak === p)+'</dd></div>').join('')+'<div><dt>Attending</dt><dd>'+o(g => g.konfirmasi === 'Attending')+'</dd></div><div><dt>RSVP Pending</dt><dd>'+o(g => !g.konfirmasi || g.konfirmasi === 'Pending')+'</dd></div><div><dt>Invitations Not Sent</dt><dd>'+all.filter(g => g.terkirim !== 'Sent').length+'</dd></div></dl>'+
     '<div class="tools"><input id="q-tamu" data-q="tamu" type="search" placeholder="Search name or note" aria-label="Search guests" value="'+esc(ui.q.tamu)+'">'+sel('pihak','',[['','All Guests'],...SIDES],ui.pihak,'Filter by side')+'</div>'+
-    (rows.length ? '<section class="panel"><table class="stack"><thead><tr><th>Name</th><th>Side</th><th>Category</th><th class="r">People</th><th>Invitation</th><th>Sent</th><th>RSVP</th></tr></thead><tbody>'+rows.map(g => '<tr><td class="c1"><button type="button" class="link" data-act="guest" data-id="'+esc(g.id)+'">'+esc(g.nama)+'</button>'+(g.notes ? '<div class="muted">'+esc(g.notes)+'</div>' : '')+'</td><td data-l="Side"><span class="badge '+(g.pihak === 'Dian' ? 'p' : g.pihak === 'Hendra' ? 'b' : '')+'">'+esc(g.pihak === 'Both' ? 'Dian and Hendra' : g.pihak)+'</span></td><td data-l="Category">'+esc(g.kategori)+'</td><td class="r" data-l="People">'+nf.format(N(g.jumlah))+'</td><td data-l="Invitation">'+esc(g.jenis)+'</td><td data-l="Sent">'+sel('sent',g.id,['Not Sent','Sent'],g.terkirim||'Not Sent','Invitation sent '+g.nama)+'</td><td data-l="RSVP">'+sel('rsvp',g.id,['Pending','Attending','Not Attending'],g.konfirmasi||'Pending','RSVP '+g.nama)+'</td></tr>').join('')+'</tbody></table></section>' : empty(all.length ? 'No guests match this search.' : 'No guests yet.'));
+    (rows.length ? '<section class="panel"><table class="stack"><thead><tr><th>Name</th><th>Side</th><th>Category</th><th class="r">People</th><th>Invitation</th><th>Sent</th><th>RSVP</th></tr></thead><tbody>'+rows.map(g => '<tr><td class="c1"><button type="button" class="link" data-act="guest" data-id="'+esc(g.id)+'">'+esc(g.nama)+'</button>'+noteBox([['Notes', esc(g.notes)]])+'</td><td class="st0" data-l="Side"><span class="badge '+(g.pihak === 'Dian' ? 'p' : g.pihak === 'Hendra' ? 'b' : '')+'">'+esc(g.pihak === 'Both' ? 'Dian and Hendra' : g.pihak)+'</span></td><td class="bit" data-l="Category">'+esc(g.kategori)+'</td><td class="r bit" data-l="People">'+nf.format(N(g.jumlah))+'<span class="slim"> People</span></td><td class="bit" data-l="Invitation">'+esc(g.jenis)+'</td><td class="lab" data-l="Invitation">'+sel('sent',g.id,['Not Sent','Sent'],g.terkirim||'Not Sent','Invitation sent '+g.nama)+'</td><td class="lab" data-l="RSVP">'+sel('rsvp',g.id,['Pending','Attending','Not Attending'],g.konfirmasi||'Pending','RSVP '+g.nama)+'</td></tr>').join('')+'</tbody></table></section>' : empty(all.length ? 'No guests match this search.' : 'No guests yet.'));
 },
 scenarios() {
   const o = list('scenarios').map(x => ({...x, ...scen(x)})), B = N(S.settings.budget), max = Math.max(B, ...o.map(x => x.total)) * 1.04 || 1, low = Math.min(...o.map(x => x.total)), rows = list('scenrows');
@@ -799,7 +933,9 @@ const ACT = {
   settings: () => openForm('settings'), item: id => openForm('item', id), vendor: id => openForm('vendor', id), task: id => openForm('task', id), guest: id => openForm('guest', id),
   deal: id => openForm('vendor', id, {status:'Deal'}), payedit: id => openForm('pay', id), pay: id => setPaid(id, true),
   newpay: ref => { const p = ref ? paysOf(ref) : [], v = ref && (ref[0] === 'v' ? N((S.vendors[ref.slice(2)]||{}).harga) : N((S.items[ref.slice(2)]||{}).biaya)); openForm('pay', '', ref ? {ref, tahap:p.length ? 'Final Payment' : 'DP', nominal:p.length ? Math.max(0, v - sum(p, x => x.nominal)) || null : null} : {}); },
-  scen: id => openForm('scen', id), scenrow: id => openForm('scenrow', id), cell: (id, d) => openForm('cell', id, {}, d.row), donetoggle: () => { ui.doneOpen = !ui.doneOpen; render(); }, retry: start
+  scen: id => openForm('scen', id), scenrow: id => openForm('scenrow', id), cell: (id, d) => openForm('cell', id, {}, d.row), fold: k => { ui.min = {...(ui.min || {}), [k]:!(ui.min || {})[k]}; try { localStorage.setItem(MINKEY, JSON.stringify(ui.min)); } catch (e) {} render(); },
+  paidtoggle: () => { ui.paidOpen = !ui.paidOpen; render(); }, calgo: k => { ui.cal = k; ui.calDay = ''; render(); }, calday: d => { ui.cal = d.slice(0, 7); ui.calDay = ui.calDay === d ? '' : d; render(); }, caladd: d => openForm('pay', '', {deadline:d}),
+  donetoggle: () => { ui.doneOpen = !ui.doneOpen; render(); }, retry: start
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && (state === 'ready' || b.dataset.act === 'retry')) ACT[b.dataset.act](b.dataset.id, b.dataset); });
 document.addEventListener('change', e => {
@@ -818,7 +954,8 @@ document.addEventListener('change', e => {
 $('view').addEventListener('input', e => { const q = e.target.dataset.q; if (q) { ui.q[q] = e.target.value; render(); } });
 function route(first) { const h = location.hash.slice(1), t = TABS.some(x => x[0] === h) ? h : 'overview', moved = t !== ui.tab; ui.tab = t; render.force = true; render();
   const cur = document.querySelector('.nav [aria-current]'); if (cur) $('nav').scrollTo({left:cur.offsetLeft - 60});
-  if (moved && !first) { const y = document.querySelector('.nav').offsetTop, top = $('view').getBoundingClientRect().top + scrollY - 66; scrollTo({top: scrollY > top ? top : Math.min(scrollY, y)}); if (t !== 'overview') scrollTo({top}); } }
+  if (moved && !first) scrollTo({top:document.querySelector('.hero').offsetHeight, behavior:'instant'}); }
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 addEventListener('hashchange', () => route());
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'ready') renderHero(); });
 
