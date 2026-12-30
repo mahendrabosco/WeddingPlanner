@@ -6,7 +6,8 @@
 <title>Dian and Hendra's Wedding Planner</title>
 <meta name="claude:search" content="Shared wedding planner that tracks unfinished needs, vendors, payments, tasks, guests, budget, and scenario comparisons. One vendor can cover several needs, such as a WO All-in or a photo and video package. Everything is editable on the page and saved in the browser and in a connected Google Sheet. Light pink and light blue look. Other names: wedding dashboard, wedding budget tracker, wedding checklist.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f9c9e2">
+<meta name="theme-color" media="(max-width:760px)" content="#f9f8f2">
+<meta name="theme-color" media="(min-width:761px)" content="#f9c9e2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Wedding">
@@ -63,9 +64,13 @@ select.v-Cancelled{background-color:var(--danger-soft);border-color:#e8b4bf;colo
 .hero h1{font-size:clamp(1.9rem,4.5vw,2.7rem);font-weight:700;letter-spacing:-.01em}
 .count{display:flex;align-items:flex-end;gap:12px;margin-top:16px}
 .count b{font:700 clamp(4rem,11vw,6.6rem)/.86 var(--fd);letter-spacing:-.03em}
-.count span{font-size:16px;line-height:1.35}
+.count .dt{display:grid;font-size:16px;line-height:1.35}
 .hero .btn{margin-top:18px}
-@media(min-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr) auto;align-items:center}.count{margin-top:0}}
+#greet,#duo,#setBtn,.count small{display:none}
+@media(min-width:761px){.hero .wrap{grid-template-columns:minmax(0,1fr) auto;align-items:center}.count{margin-top:0}}
+
+#gsState{margin-top:10px;font-size:15px;color:#5a3a50}
+@media(max-width:760px){#gsState{grid-area:4/1/5/3;font-size:14px;color:var(--muted)}#gsState:empty{display:none}}
 
 /* Navigasi */
 .nav{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -76,7 +81,19 @@ select.v-Cancelled{background-color:var(--danger-soft);border-color:#e8b4bf;colo
 /* Tinggi minimal ini membuat tab yang isinya pendek tetap bisa dibuka di posisi yang sama */
 main{padding-block:26px 90px;min-height:calc(100vh - 61px)}
 @media(max-width:760px){
-  .hero .wrap{padding-top:calc(26px + env(safe-area-inset-top))}
+  /* Sapaan di atas latar krem, lalu kotak pink untuk hitungan hari */
+  .hero{background:none}
+  .hero .wrap{padding-block:calc(22px + env(safe-area-inset-top)) 0;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;position:relative}
+  .hi{display:contents}#names{display:none}#duo{display:block}
+  #greet{display:block;grid-area:1/1;font-size:17px;color:var(--muted)}
+  .hero h1{grid-area:2/1;font-size:2rem;margin-top:2px}
+  #setBtn{display:grid;place-items:center;grid-area:1/2/3/3;align-self:center;width:48px;height:48px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
+  #setBtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  #setBox{display:none;position:absolute;z-index:3;right:16px;top:calc(86px + env(safe-area-inset-top));gap:6px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(36,37,58,.18)}
+  #setBox.open{display:grid}#setBox .btn{margin:0;border:0;min-height:48px;font-size:16px;text-align:left}
+  .count{grid-area:3/1/4/3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 12px;align-items:end;margin-top:18px;padding:18px 20px;border-radius:18px;background:var(--pink-soft)}
+  .count .dt{display:contents}.count small{display:block;grid-area:1/1/2/3;font-size:15px}.count strong{grid-area:1/1/2/3;justify-self:end}
+  .count b{grid-area:2/1;font-size:4.2rem}.count span{grid-area:2/2;font-size:17px;font-weight:600}
   .nav{position:fixed;inset:auto 0 0;border:0;border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
   .nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:6px 4px;overflow:visible;position:relative}
   .nav .wrap>a,#moreBtn{display:grid;justify-items:center;align-content:center;gap:3px;min-height:52px;padding:0;border:0;border-radius:10px;background:none;font:600 12px/1.2 var(--fb);color:var(--muted);cursor:pointer}
@@ -293,13 +310,15 @@ dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
 </head>
 <body>
 <header class="hero"><div class="wrap">
-  <div>
-    <h1 id="names">Wedding Planner</h1>
-    <button class="btn" type="button" data-act="settings">Set Date and Budget</button>
-    <button class="btn" type="button" id="gsOpen">Google Sheet</button>
-    <p class="muted" id="gsState" role="status" style="margin-top:10px;color:#5a3a50"></p>
+  <div class="hi">
+    <p id="greet"></p>
+    <h1><span id="names">Wedding Planner</span><span id="duo"></span></h1>
+    <button type="button" id="setBtn" aria-label="Settings" aria-expanded="false" aria-controls="setBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8.400M17.600 8H20M4 16h2.400M11.600 16H20"/><circle cx="15" cy="8" r="2.600"/><circle cx="9" cy="16" r="2.600"/></svg></button>
+    <div id="setBox"><button class="btn" type="button" data-act="settings">Set Date and Budget</button>
+    <button class="btn" type="button" id="gsOpen">Google Sheet</button></div>
+    <p id="gsState" role="status"></p>
   </div>
-  <div class="count"><b id="days" class="num">...</b><span id="daysText">Loading</span></div>
+  <div class="count"><b id="days" class="num">...</b><div class="dt"><small>Wedding Day</small><span id="daysText">Loading</span><strong id="dayDate"></strong></div></div>
 </div></header>
 <nav class="nav" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
 <main class="wrap" id="view" tabindex="-1"></main>
@@ -693,12 +712,24 @@ function scen(o) {
 /* ---------- Bagian atas ---------- */
 function renderHero() {
   const s = S.settings;
-  $('names').textContent = s.names || 'Wedding Planner';
-  if (!isDate(s.date)) { $('days').textContent = '...'; $('daysText').textContent = state === 'ready' ? 'No Date Yet' : 'Loading'; return; }
+  const h = new Date().getHours(), full = s.names || 'Wedding Planner';
+  $('names').textContent = full;
+  /* Di HP: sapaan sesuai jam, lalu nama kalian yang diambil dari judul */
+  $('greet').textContent = 'Good '+(h >= 4 && h < 12 ? 'Morning' : h >= 12 && h < 18 ? 'Afternoon' : 'Evening')+',';
+  $('duo').textContent = full.replace(/['’]s\s+wedding.*$/i, '').replace(/\s+and\s+/i, ' & ');
+  if (!isDate(s.date)) { $('days').textContent = '...'; $('dayDate').textContent = ''; $('daysText').textContent = state === 'ready' ? 'No Date Yet' : 'Loading'; return; }
   const d = until(s.date), [Y, M, D] = ymd(s.date);
   $('days').textContent = nf.format(Math.abs(d));
-  $('daysText').innerHTML = (d >= 0 ? 'Days to Go' : 'Days Since') + '<br><strong>' + D + ' ' + MONF[M-1] + ' ' + Y + '</strong>';
+  $('daysText').textContent = (Math.abs(d) === 1 ? 'Day ' : 'Days ') + (d >= 0 ? 'to Go' : 'Since');
+  $('dayDate').textContent = D + ' ' + MONF[M-1] + ' ' + Y;
 }
+/* Tombol pengaturan di HP: isinya sama dengan tombol yang di layar lebar tampil langsung */
+const setMenu = (on, back) => { if (!!ui.set === on) return; ui.set = on; $('setBox').classList.toggle('open', on); $('setBtn').setAttribute('aria-expanded', on); if (back) $('setBtn').focus(); };
+$('setBtn').onclick = () => setMenu(!ui.set);
+$('setBox').addEventListener('click', () => setMenu(false, true), true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false, true); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.hi')) setMenu(false); });
+setInterval(renderHero, 60000);
 /* Ikon tab: digambar sesuai isinya. Di HP lima tab utama tampil di bawah layar, sisanya di More. */
 const ICON = {
   overview:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
